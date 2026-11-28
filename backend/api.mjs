@@ -279,6 +279,7 @@ async function synthesizeHindi(req, res) {
           model: 'bulbul:v4-flash',
           speaker: 'ritu_hi_customer',
           language_code: 'hi-IN',
+          enable_preprocessing: true,
           output_audio_codec: 'wav',
         }),
         signal: AbortSignal.any([caller.signal, AbortSignal.timeout(45_000)]),

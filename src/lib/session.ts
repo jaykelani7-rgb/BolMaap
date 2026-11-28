@@ -181,11 +181,21 @@ function line(text: string, hi: string, en: string): ReadItem {
   return { field: null, text, hi, en }
 }
 
+function hindiGarmentName(garment: string): string {
+  const names: Record<string, string> = {
+    blouse: 'ब्लाउज़',
+    choli: 'चोली',
+    kurti: 'कुर्ती',
+  }
+  return names[garment.trim().toLowerCase()] ?? garment
+}
+
 /** Full read-back of the order, field by field, including what is still missing. */
 export function fullReadBack(measurements: Measurements, ctx: SessionContext): ReadItem[] {
   const items: ReadItem[] = []
   const who = ctx.customer.trim() || 'Naya customer'
-  items.push(line(`${who}, ${ctx.garment.toLowerCase()}`, `${who}, ${ctx.garment}`, `${who}, ${ctx.garment}`))
+  const whoHi = ctx.customer.trim() || 'नया ग्राहक'
+  items.push(line(`${who}, ${ctx.garment.toLowerCase()}`, `${whoHi}, ${hindiGarmentName(ctx.garment)}`, `${who}, ${ctx.garment}`))
   const missing: FieldKey[] = []
   for (const key of FIELD_KEYS) {
     const value = measurements[key]
@@ -397,7 +407,7 @@ function heldPrompt(held: HeldValue): ReadItem {
   if (held.reason === 'jump' && held.previous !== null) {
     return line(
       `${capitalise(field.hinglish)} ${hinglish}? Pichhli baar ${toHinglish(held.previous)} tha — sahi hai?`,
-      `${field.deva} ${hindiNumber}? पिछली बार ${toDeva(held.previous)} था — सही है?`,
+      `${field.deva} ${hindiNumber}? पिछली बार ${toDeva(held.previous)} था। क्या यह सही है?`,
       `${field.label} ${english}? Last time it was ${toEnglish(held.previous)}. Is that right?`,
     )
   }
@@ -405,7 +415,7 @@ function heldPrompt(held: HeldValue): ReadItem {
   const high = held.value > max
   return line(
     `${capitalise(field.hinglish)} ${hinglish}? Yeh ${high ? 'zyada' : 'kam'} lag raha hai — sahi hai?`,
-    `${field.deva} ${hindiNumber}? Yeh ${high ? 'ज़्यादा' : 'कम'} lag raha hai — सही है?`,
+    `${field.deva} ${hindiNumber}? यह नाप सामान्य सीमा से ${high ? 'ऊपर' : 'नीचे'} लग रहा है। क्या यह सही है?`,
     `${field.label} ${english}? A typical value is ${min} to ${max} inches. Is that right?`,
   )
 }
@@ -535,7 +545,7 @@ export function submitUtterance(
   const reply: ReadItem[] = []
   if (parsed.customer && !resolvesPending) {
     const garment = parsed.garment ?? ctx.garment
-    reply.push(line(`${parsed.customer}, ${garment.toLowerCase()}`, `${parsed.customer}, ${garment}`, `${parsed.customer}, ${garment}`))
+    reply.push(line(`${parsed.customer}, ${garment.toLowerCase()}`, `${parsed.customer}, ${hindiGarmentName(garment)}`, `${parsed.customer}, ${garment}`))
   }
 
   if (applied.changes.length) {

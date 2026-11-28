@@ -23,6 +23,46 @@ export function getSpeechSupport(): SpeechSupport {
 export type VoiceLanguage = 'hi' | 'en'
 const READ_LANGUAGE_KEY = 'bolmaap.read-back-language'
 
+let speechOutputContext: AudioContext | null = null
+
+/** Unlock audio output during the user's tap, before a speech request takes time. */
+export function unlockSpeechOutput(): void {
+  if (typeof window === 'undefined') return
+  const browserWindow = window as Window & { webkitAudioContext?: typeof AudioContext }
+  const AudioContextConstructor = window.AudioContext ?? browserWindow.webkitAudioContext
+  if (!AudioContextConstructor) return
+
+  try {
+    if (!speechOutputContext || speechOutputContext.state === 'closed') {
+      speechOutputContext = new AudioContextConstructor()
+    }
+    const silentBuffer = speechOutputContext.createBuffer(1, 1, speechOutputContext.sampleRate)
+    const unlockSource = speechOutputContext.createBufferSource()
+    unlockSource.buffer = silentBuffer
+    unlockSource.connect(speechOutputContext.destination)
+    unlockSource.start()
+    if (speechOutputContext.state !== 'running') void speechOutputContext.resume().catch(() => {})
+  } catch {
+    // The HTML audio element and device voice remain available as fallbacks.
+  }
+}
+
+function getSpeechOutputContext(): AudioContext | null {
+  if (typeof window === 'undefined') return null
+  if (speechOutputContext?.state === 'closed') speechOutputContext = null
+  if (speechOutputContext) return speechOutputContext
+
+  const browserWindow = window as Window & { webkitAudioContext?: typeof AudioContext }
+  const AudioContextConstructor = window.AudioContext ?? browserWindow.webkitAudioContext
+  if (!AudioContextConstructor) return null
+  try {
+    speechOutputContext = new AudioContextConstructor()
+    return speechOutputContext
+  } catch {
+    return null
+  }
+}
+
 export function getReadLanguagePreference(): VoiceLanguage {
   try {
     return window.localStorage.getItem(READ_LANGUAGE_KEY) === 'en' ? 'en' : 'hi'
@@ -200,15 +240,37 @@ function readHindiWithSarvam(items: ReadItem[], options: ReadOptions): () => voi
   let fallbackStarted = false
   let fallbackCancel: (() => void) | null = null
   let audio: HTMLAudioElement | null = null
+  let audioSource: AudioBufferSourceNode | null = null
+  let progressTimer: number | null = null
   let audioUrl: string | null = null
   const controller = new AbortController()
   let lastItem = -1
 
+  const stopAudio = () => {
+    if (progressTimer !== null) window.clearInterval(progressTimer)
+    progressTimer = null
+    const source = audioSource
+    audioSource = null
+    if (source) {
+      source.onended = null
+      try {
+        source.stop()
+      } catch {
+        // The clip may have ended already.
+      }
+      source.disconnect()
+    }
+    audio?.pause()
+    if (audio) audio.src = ''
+    audio = null
+    if (audioUrl) URL.revokeObjectURL(audioUrl)
+    audioUrl = null
+  }
+
   const finish = () => {
     if (cancelled || finished) return
     finished = true
-    if (audioUrl) URL.revokeObjectURL(audioUrl)
-    audioUrl = null
+    stopAudio()
     options.onDone()
   }
 
@@ -216,10 +278,7 @@ function readHindiWithSarvam(items: ReadItem[], options: ReadOptions): () => voi
     if (cancelled || finished || fallbackStarted) return
     fallbackStarted = true
     controller.abort()
-    audio?.pause()
-    if (audioUrl) URL.revokeObjectURL(audioUrl)
-    audio = null
-    audioUrl = null
+    stopAudio()
     const hindi = pickVoice('hi')
     if (getSpeechSupport().synthesis && hindi.voice) {
       fallbackCancel = readInBrowser(items, { ...options, language: 'hi', onDone: finish }, 'hi')
@@ -229,7 +288,7 @@ function readHindiWithSarvam(items: ReadItem[], options: ReadOptions): () => voi
     fallbackCancel = simulateRead(items, { ...options, onDone: finish })
   }
 
-  const text = items.map((item) => item.hi).join('. ')
+  const text = items.map((item) => item.hi).join('। ')
   void fetch('/api/speech/synthesize-hi', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -241,26 +300,43 @@ function readHindiWithSarvam(items: ReadItem[], options: ReadOptions): () => voi
       const blob = await response.blob()
       if (!blob.size) throw new Error('Hindi speech response was empty')
       if (cancelled) return
+      const context = getSpeechOutputContext()
+      if (context) {
+        if (context.state !== 'running') await context.resume()
+        if (context.state !== 'running') throw new Error('Hindi audio output is unavailable')
+        const buffer = await context.decodeAudioData(await blob.arrayBuffer())
+        if (cancelled) return
+        const source = context.createBufferSource()
+        source.buffer = buffer
+        source.connect(context.destination)
+        audioSource = source
+        source.onended = finish
+        const startedAt = context.currentTime
+        const totalWeight = items.reduce((sum, item) => sum + Math.max(item.hi.length, 1), 0)
+        options.onItem(0)
+        source.start()
+        progressTimer = window.setInterval(() => {
+          if (!audioSource || !buffer.duration) return
+          const progress = Math.min(1, Math.max(0, (context.currentTime - startedAt) / buffer.duration)) * totalWeight
+          let edge = 0
+          for (let i = 0; i < items.length; i++) {
+            edge += Math.max(items[i].hi.length, 1)
+            if (progress < edge) {
+              if (i !== lastItem) {
+                lastItem = i
+                options.onItem(i)
+              }
+              break
+            }
+          }
+        }, 100)
+        return
+      }
+
       audioUrl = URL.createObjectURL(blob)
       audio = new Audio(audioUrl)
       audio.preload = 'auto'
       audio.onplaying = () => options.onItem(0)
-      audio.ontimeupdate = () => {
-        if (!audio || !Number.isFinite(audio.duration) || audio.duration <= 0) return
-        const totalWeight = items.reduce((sum, item) => sum + Math.max(item.hi.length, 1), 0)
-        const progress = (audio.currentTime / audio.duration) * totalWeight
-        let edge = 0
-        for (let i = 0; i < items.length; i++) {
-          edge += Math.max(items[i].hi.length, 1)
-          if (progress < edge) {
-            if (i !== lastItem) {
-              lastItem = i
-              options.onItem(i)
-            }
-            break
-          }
-        }
-      }
       audio.onended = finish
       audio.onerror = startFallback
       await audio.play()
@@ -271,11 +347,7 @@ function readHindiWithSarvam(items: ReadItem[], options: ReadOptions): () => voi
     cancelled = true
     controller.abort()
     fallbackCancel?.()
-    audio?.pause()
-    if (audio) audio.src = ''
-    if (audioUrl) URL.revokeObjectURL(audioUrl)
-    audio = null
-    audioUrl = null
+    stopAudio()
   }
 }
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { readAloud, type VoiceLanguage } from '@/lib/speech'
+import { readAloud, unlockSpeechOutput, type VoiceLanguage } from '@/lib/speech'
 import type { ReadItem } from '@/lib/session'
 
 export type VoicePhase = 'idle' | 'listening' | 'processing' | 'speaking'
@@ -140,6 +140,7 @@ export function useVoice(options: Options) {
   }, [stopVad])
 
   const speak = useCallback((items: ReadItem[], resume = false) => {
+    if (!optionsRef.current.muted) unlockSpeechOutput()
     cancelSpeech.current?.()
     if (!items.length) {
       setPhase('idle')
@@ -151,7 +152,7 @@ export function useVoice(options: Options) {
       silent: optionsRef.current.muted,
       language: optionsRef.current.readLanguage,
       onItem: (index) => setReading({ items, index }),
-      onUnavailable: () => setError('Hindi voice is unavailable. Check the connection; the values remain visible on screen.'),
+      onUnavailable: () => setError('Hindi audio is unavailable. Check the connection and Sarvam setup; the values remain visible on screen.'),
       onDone: () => {
         cancelSpeech.current = null
         setReading(null)
@@ -233,6 +234,7 @@ export function useVoice(options: Options) {
 
   const listenDemo = useCallback(
     (phrase: string) => {
+      if (!optionsRef.current.muted) unlockSpeechOutput()
       stopAll()
       setError(null)
       setPhase('listening')
@@ -252,6 +254,7 @@ export function useVoice(options: Options) {
 
   const startLive = useCallback(async () => {
     stopAll()
+    if (!optionsRef.current.muted) unlockSpeechOutput()
     setError(null)
     const run = generation.current
 
