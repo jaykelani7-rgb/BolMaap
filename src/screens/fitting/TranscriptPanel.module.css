@@ -1,0 +1,386 @@
+.panel {
+  padding: 14px 0 6px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+}
+
+.who {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-4);
+}
+
+.dotLive {
+  background: var(--vermilion);
+  animation: blink 1.1s steps(2, start) infinite;
+}
+
+@keyframes blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+.source {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tools {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 9px;
+  font-size: 13px;
+  color: var(--ink-2);
+  border-radius: 16px;
+  transition: background-color 0.2s;
+}
+
+.tool:hover {
+  color: var(--ink);
+  background: var(--ivory-deep);
+}
+
+.text {
+  margin-top: 4px;
+  font-family: var(--font-serif);
+  font-size: 23px;
+  line-height: 1.28;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.textLive {
+  color: var(--ink-2);
+}
+
+.placeholder {
+  font-style: italic;
+  color: var(--ink-3);
+}
+
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 0.95em;
+  margin-left: 3px;
+  vertical-align: -0.12em;
+  background: var(--vermilion);
+  animation: blink 0.9s steps(2, start) infinite;
+}
+
+/* Parsed tokens */
+.plain,
+.space {
+  color: inherit;
+}
+
+.field {
+  font-style: italic;
+  color: var(--forest);
+  text-decoration: underline;
+  text-decoration-color: rgb(25 60 50 / 0.35);
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+
+.number {
+  background: linear-gradient(transparent 58%, var(--tape-soft) 58%);
+}
+
+.name,
+.garment {
+  color: var(--ink-2);
+  font-style: italic;
+}
+
+.command {
+  color: var(--vermilion-deep);
+}
+
+/* Changes */
+.changes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  list-style: none;
+}
+
+.change {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 9px;
+  font-size: 12.5px;
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+  animation: rise-in 0.4s var(--ease-out) backwards;
+}
+
+.change:nth-child(2) {
+  animation-delay: 60ms;
+}
+.change:nth-child(3) {
+  animation-delay: 120ms;
+}
+.change:nth-child(4) {
+  animation-delay: 180ms;
+}
+
+.changeLabel {
+  font-weight: 600;
+}
+
+.changeValue {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+}
+
+.changeKind {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.corrected {
+  color: var(--vermilion-deep);
+  background: var(--vermilion-wash);
+  border-color: rgb(217 107 75 / 0.35);
+}
+
+.corrected .changeKind {
+  color: var(--vermilion-deep);
+}
+
+.new {
+  background: var(--paper);
+}
+
+.note {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.noteWarn {
+  color: var(--vermilion-deep);
+}
+
+/* BolMaap reply */
+.reply {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--hairline-strong);
+}
+
+.reply .who {
+  color: var(--forest);
+}
+
+.replyText {
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.replyItem {
+  transition:
+    color 0.25s,
+    background-color 0.25s;
+}
+
+.replyLive .replyItem {
+  color: var(--ink-3);
+}
+
+.replyLive .done {
+  color: var(--ink-2);
+}
+
+.replyLive .current {
+  color: var(--ink);
+  background: var(--tape-wash);
+  box-shadow: 0 2px 0 var(--tape);
+}
+
+/* Editor */
+.editor {
+  margin-top: 6px;
+}
+
+.editor textarea {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  font-family: var(--font-serif);
+  font-size: 21px;
+  line-height: 1.3;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 10px;
+  resize: none;
+  outline: none;
+}
+
+.editor textarea:focus {
+  border-color: var(--forest);
+}
+
+.editorHint {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.editorActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ghost,
+.apply {
+  min-height: 42px;
+  padding: 0 18px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+.ghost {
+  color: var(--ink-2);
+}
+
+.apply {
+  color: var(--on-forest);
+  background: var(--forest);
+}
+
+.apply:disabled {
+  opacity: 0.4;
+}
+
+/* Clarification */
+.clarify {
+  position: relative;
+  margin-bottom: 14px;
+  padding: 14px 16px 14px;
+  background: var(--paper);
+  border: 1px solid rgb(217 107 75 / 0.45);
+  border-left: 3px solid var(--vermilion);
+  border-radius: 4px 10px 10px 4px;
+  animation: rise-in 0.4s var(--ease-out);
+}
+
+.clarifyKicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--vermilion-deep);
+}
+
+.clarifyQuestion {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  line-height: 1.05;
+}
+
+.clarifyQuestion > span:last-child {
+  padding-top: 1px;
+}
+
+.clarifyBody {
+  margin-top: 8px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.clarifyActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.clarifyPlay,
+.clarifyDismiss {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+.clarifyPlay {
+  color: var(--ivory);
+  background: var(--vermilion);
+}
+
+.clarifyPlay:disabled {
+  opacity: 0.5;
+}
+
+.clarifyDismiss {
+  color: var(--ink-2);
+  border: 1px solid var(--hairline-strong);
+}
+
+@media (min-width: 768px) {
+  .text {
+    font-size: 28px;
+  }
+}

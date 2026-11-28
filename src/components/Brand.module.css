@@ -1,0 +1,41 @@
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink);
+}
+
+.inverse {
+  color: var(--on-forest);
+}
+
+.mark {
+  flex: none;
+}
+
+.word {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.word em {
+  font-style: italic;
+  color: var(--forest);
+}
+
+.inverse .word em {
+  color: var(--tape);
+}
+
+.deva {
+  align-self: flex-start;
+  margin-top: 1px;
+  padding-left: 8px;
+  border-left: 1px solid var(--hairline-strong);
+  font-family: var(--font-deva);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--ink-3);
+}

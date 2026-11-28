@@ -1,0 +1,69 @@
+.rule {
+  height: 9px;
+  color: var(--hairline-strong);
+  background:
+    linear-gradient(currentColor, currentColor) top left / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 8px) top left / 100% 4px no-repeat,
+    repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 40px) top left / 100% 9px no-repeat;
+}
+
+.ruleInverse {
+  color: var(--on-forest-line);
+}
+
+.strip {
+  display: flex;
+  height: 30px;
+  overflow: hidden;
+  background: var(--tape);
+  color: var(--ink);
+}
+
+.inch {
+  position: relative;
+  flex: 0 0 48px;
+  background:
+    linear-gradient(rgb(32 37 33 / 0.85), rgb(32 37 33 / 0.85)) 0 0 / 1px 15px no-repeat,
+    linear-gradient(rgb(32 37 33 / 0.7), rgb(32 37 33 / 0.7)) 24px 0 / 1px 10px no-repeat,
+    linear-gradient(rgb(32 37 33 / 0.55), rgb(32 37 33 / 0.55)) 12px 0 / 1px 7px no-repeat,
+    linear-gradient(rgb(32 37 33 / 0.55), rgb(32 37 33 / 0.55)) 36px 0 / 1px 7px no-repeat,
+    repeating-linear-gradient(90deg, rgb(32 37 33 / 0.45) 0 1px, transparent 1px 6px) 0 0 / 100% 4px no-repeat;
+}
+
+.inch b {
+  position: absolute;
+  left: 4px;
+  bottom: 5px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.progress {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  height: 7px;
+}
+
+.seg {
+  position: relative;
+  background:
+    repeating-linear-gradient(90deg, var(--hairline-strong) 0 1px, transparent 1px 5px) top left / 100% 3px no-repeat,
+    var(--ivory-deep);
+  transition: background-color 0.5s var(--ease-out);
+}
+
+.progressInverse .seg {
+  background:
+    repeating-linear-gradient(90deg, var(--on-forest-line) 0 1px, transparent 1px 5px) top left / 100% 3px no-repeat,
+    var(--forest-raised);
+}
+
+.seg.filled,
+.progressInverse .seg.filled {
+  background:
+    repeating-linear-gradient(90deg, rgb(32 37 33 / 0.35) 0 1px, transparent 1px 5px) top left / 100% 3px no-repeat,
+    var(--tape);
+}

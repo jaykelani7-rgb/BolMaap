@@ -1,0 +1,11 @@
+{
+  "name": "BolMaap — Voice measurements for tailors",
+  "short_name": "BolMaap",
+  "description": "A voice-first measurement assistant for neighbourhood tailors.",
+  "start_url": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5F1E8",
+  "theme_color": "#F5F1E8",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

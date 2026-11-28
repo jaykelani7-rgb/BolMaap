@@ -1,0 +1,143 @@
+.mic {
+  --size: 104px;
+  --core: 74px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  color: var(--forest);
+  flex: none;
+  touch-action: manipulation;
+}
+
+@media (min-width: 1024px) {
+  .mic {
+    --size: 148px;
+    --core: 104px;
+  }
+}
+
+.dial {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: var(--on-forest-3);
+  stroke-width: 1;
+  transition: stroke 0.4s;
+}
+
+.dial .major {
+  stroke: var(--on-forest-2);
+  stroke-width: 1.4;
+}
+
+.core {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--core);
+  height: var(--core);
+  border-radius: 50%;
+  background: var(--ivory);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.5) inset,
+    0 10px 24px -10px rgb(0 0 0 / 0.5);
+  transition:
+    background-color 0.35s var(--ease-out),
+    transform 0.25s var(--ease-out),
+    color 0.35s;
+}
+
+.mic:active:not(:disabled) .core {
+  transform: scale(0.95);
+}
+
+.mic:focus-visible {
+  outline: 2px solid var(--tape);
+  outline-offset: 4px;
+}
+
+.pulse,
+.pulse2 {
+  position: absolute;
+  width: var(--core);
+  height: var(--core);
+  border-radius: 50%;
+  border: 1.5px solid var(--vermilion);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Listening — vermilion, breathing rings, dial slowly turning. */
+.listening .core {
+  background: var(--vermilion);
+  color: var(--ivory);
+}
+
+.listening .dial {
+  stroke: rgb(230 189 96 / 0.55);
+  animation: turn 24s linear infinite;
+}
+
+.listening .dial .major {
+  stroke: var(--tape);
+}
+
+.listening .pulse {
+  animation: pulse 2.2s var(--ease-out) infinite;
+}
+
+.listening .pulse2 {
+  animation: pulse 2.2s var(--ease-out) 1.1s infinite;
+}
+
+.stop {
+  border-radius: 4px;
+}
+
+/* Processing — tape yellow, dial sweeping. */
+.processing .core {
+  background: var(--tape);
+  color: var(--ink);
+}
+
+.processing .dial {
+  stroke: rgb(230 189 96 / 0.4);
+  animation: turn 2.4s linear infinite;
+}
+
+/* Speaking — sage, quiet ring. */
+.speaking .core {
+  background: var(--sage);
+  color: var(--forest);
+}
+
+.speaking .dial .major {
+  stroke: var(--sage);
+}
+
+.speaking .pulse {
+  border-color: var(--sage);
+  animation: pulse 1.6s var(--ease-out) infinite;
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.42);
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}

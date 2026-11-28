@@ -1,0 +1,136 @@
+.draft {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.gridDot {
+  fill: rgb(32 37 33 / 0.14);
+}
+
+.piece {
+  fill: rgb(250 247 240 / 0.7);
+  stroke: var(--ink);
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+
+.fold {
+  stroke: var(--ink-2);
+  stroke-width: 1;
+  stroke-dasharray: 10 3 2 3;
+}
+
+.dart {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 0.9;
+}
+
+.point {
+  fill: none;
+  stroke: var(--vermilion);
+  stroke-width: 1.2;
+}
+
+.ref {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  transition:
+    stroke 0.4s var(--ease-out),
+    stroke-width 0.4s var(--ease-out);
+}
+
+.refOnPiece {
+  stroke: transparent;
+  stroke-width: 3;
+}
+
+.refActive,
+.refOnPiece.refActive {
+  stroke: var(--tape);
+  stroke-width: 3;
+}
+
+.refCurrent,
+.refOnPiece.refCurrent {
+  stroke: var(--vermilion);
+  stroke-width: 3;
+  stroke-dasharray: 7 4;
+  animation: march 1.2s linear infinite;
+}
+
+@keyframes march {
+  to { stroke-dashoffset: -22; }
+}
+
+.markerLine {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+}
+
+.annot {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  fill: var(--ink-3);
+}
+
+.label text {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  fill: var(--ink-2);
+}
+
+.labelName {
+  letter-spacing: 0.06em;
+}
+
+.labelValue {
+  fill: var(--ink);
+}
+
+.labelBg {
+  fill: var(--ivory);
+  stroke: var(--hairline);
+  transition: fill 0.4s var(--ease-out);
+}
+
+.labelActive .labelBg {
+  fill: var(--tape);
+  stroke: transparent;
+}
+
+.labelCurrent .labelBg {
+  fill: var(--vermilion);
+  stroke: transparent;
+}
+
+.labelCurrent text,
+.labelCurrent .labelValue {
+  fill: var(--ivory);
+}
+
+.labelActive text,
+.labelActive .labelValue {
+  fill: var(--ink);
+}
+
+.compact .annot,
+.compact .gridDot {
+  display: none;
+}
+
+.compact .piece {
+  stroke-width: 2;
+}
+
+.compact .label text {
+  font-size: 17px;
+}
+
+.compact .labelBg {
+  transform: scale(1.6);
+}

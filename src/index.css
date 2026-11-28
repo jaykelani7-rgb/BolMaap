@@ -1,0 +1,135 @@
+@import url('https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&family=Tiro+Devanagari+Hindi&display=swap');
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------
+   BolMaap design tokens — The Digital Tailor's Atelier
+   ------------------------------------------------------------------ */
+:root {
+  /* Palette */
+  --ivory: #f5f1e8;
+  --paper: #faf7f0;
+  --ivory-deep: #ebe5d6;
+  --forest: #193c32;
+  --forest-raised: #20473c;
+  --forest-deep: #133129;
+  --ink: #202521;
+  --ink-2: rgb(32 37 33 / 0.7);
+  --ink-3: rgb(32 37 33 / 0.5);
+  --ink-4: rgb(32 37 33 / 0.26);
+  --hairline: rgb(32 37 33 / 0.13);
+  --hairline-strong: rgb(32 37 33 / 0.3);
+  --vermilion: #d96b4b;
+  --vermilion-deep: #c45a3c;
+  --vermilion-wash: rgb(217 107 75 / 0.1);
+  --sage: #a8b8a5;
+  --sage-soft: #dde3d6;
+  --tape: #e6bd60;
+  --tape-soft: #f2dfac;
+  --tape-wash: rgb(230 189 96 / 0.2);
+  --on-forest: #f5f1e8;
+  --on-forest-2: rgb(245 241 232 / 0.7);
+  --on-forest-3: rgb(245 241 232 / 0.42);
+  --on-forest-line: rgb(245 241 232 / 0.14);
+
+  /* Type */
+  --font-serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Fragment Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font-deva: 'Tiro Devanagari Hindi', 'Noto Serif Devanagari', serif;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Layout */
+  --gutter: 20px;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  color-scheme: light;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: 40px;
+  }
+}
+
+@layer base {
+  html {
+    background: var(--ivory);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.45;
+    color: var(--ink);
+    background: var(--ivory);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overscroll-behavior-y: none;
+  }
+
+  ::selection {
+    background: var(--tape);
+    color: var(--ink);
+  }
+
+  button {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--vermilion);
+    outline-offset: 2px;
+  }
+}
+
+.screen {
+  animation: screen-in 0.42s var(--ease-out);
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

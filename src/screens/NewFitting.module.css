@@ -1,0 +1,364 @@
+.page {
+  min-height: 100dvh;
+}
+
+.form {
+  padding: 28px calc(var(--gutter) + var(--safe-right)) 0 calc(var(--gutter) + var(--safe-left));
+}
+
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--vermilion);
+}
+
+.title {
+  margin-top: 8px;
+  font-family: var(--font-serif);
+  font-size: clamp(40px, 11vw, 48px);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+}
+
+.title em {
+  font-style: italic;
+  color: var(--forest);
+}
+
+.howto {
+  display: none;
+}
+
+.fields {
+  margin-top: 28px;
+}
+
+.field {
+  min-width: 0;
+  padding: 18px 0 22px;
+  border: 0;
+  border-top: 1px solid var(--ink);
+}
+
+.label {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.label i {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-3);
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+}
+
+.nameInput {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 6px 0 8px;
+  font-family: var(--font-serif);
+  font-size: 38px;
+  line-height: 1.15;
+  color: var(--ink);
+  background: transparent;
+  border-bottom: 1.5px dashed var(--hairline-strong);
+  border-radius: 0;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.nameInput::placeholder {
+  font-style: italic;
+  color: var(--ink-4);
+}
+
+.nameInput:focus {
+  border-bottom: 1.5px solid var(--forest);
+}
+
+.hint,
+.returning {
+  margin-top: 10px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+
+.returning {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--forest);
+}
+
+.returning svg {
+  flex: none;
+  margin-top: 3px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.chip,
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 14px;
+  color: var(--ink);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 999px;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+
+.chip {
+  font-family: var(--font-serif);
+  font-size: 17px;
+}
+
+.chip:hover,
+.tag:hover {
+  border-color: var(--ink);
+}
+
+.chipOn {
+  color: var(--on-forest);
+  background: var(--forest);
+  border-color: var(--forest);
+}
+
+.tag {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+  color: var(--ink-2);
+  border-style: dashed;
+}
+
+.tagOn {
+  color: var(--ink);
+  background: var(--tape-wash);
+  border-style: solid;
+  border-color: var(--tape);
+}
+
+.segment {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 12px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 64px;
+  padding: 11px 12px;
+  cursor: pointer;
+  transition: background-color 0.25s;
+}
+
+.option + .option {
+  border-left: 1px solid var(--hairline-strong);
+}
+
+.option:has(:focus-visible) {
+  outline: 2px solid var(--vermilion);
+  outline-offset: -2px;
+}
+
+.optName {
+  font-family: var(--font-serif);
+  font-size: 21px;
+  line-height: 1.1;
+}
+
+.optNote {
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+
+.optionOn {
+  background: var(--forest);
+  color: var(--on-forest);
+}
+
+.optionOn .optNote {
+  color: var(--on-forest-2);
+}
+
+/* Tape-yellow measure mark on the selected garment. */
+.optionOn::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, var(--tape) 0 1px, transparent 1px 5px);
+}
+
+.notes {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 32px;
+  color: var(--ink);
+  background: repeating-linear-gradient(to bottom, transparent 0 31px, var(--hairline-strong) 31px 32px);
+  background-attachment: local;
+  resize: none;
+  outline: none;
+}
+
+.notes::placeholder {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-style: italic;
+  color: var(--ink-4);
+}
+
+.actions {
+  position: sticky;
+  bottom: 0;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 16px var(--gutter) calc(16px + var(--safe-bottom));
+  background: linear-gradient(to bottom, rgb(245 241 232 / 0), var(--ivory) 28%);
+}
+
+.start {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 62px;
+  padding: 0 24px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ivory);
+  background: var(--vermilion);
+  border-radius: 999px;
+  box-shadow: 0 16px 28px -18px rgb(196 90 60 / 0.9);
+  transition:
+    background-color 0.2s,
+    transform 0.2s var(--ease-out);
+}
+
+.start:hover {
+  background: var(--vermilion-deep);
+}
+
+.start:active {
+  transform: scale(0.985);
+}
+
+.startArrow {
+  transition: transform 0.3s var(--ease-out);
+}
+
+.start:hover .startArrow {
+  transform: translateX(4px);
+}
+
+@media (min-width: 1024px) {
+  .form {
+    display: grid;
+    grid-template-columns: 0.9fr 1fr;
+    gap: 96px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 64px 56px 48px;
+  }
+
+  .intro {
+    position: sticky;
+    top: 100px;
+    align-self: start;
+  }
+
+  .title {
+    font-size: 72px;
+  }
+
+  .howto {
+    display: block;
+    margin-top: 48px;
+  }
+
+  .howto ol {
+    list-style: none;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .howto li {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .howto li > span {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--vermilion);
+    padding-top: 3px;
+  }
+
+  .howto b {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .howto p {
+    margin-top: 4px;
+    font-family: var(--font-serif);
+    font-size: 19px;
+    line-height: 1.3;
+    color: var(--ink-2);
+  }
+
+  .fields {
+    margin-top: 0;
+  }
+
+  .actions {
+    position: static;
+    margin: 8px 0 0;
+    padding: 0;
+    background: none;
+  }
+}
