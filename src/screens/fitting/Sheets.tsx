@@ -117,6 +117,7 @@ interface ConfirmProps {
   number: number
   customer: string
   garment: string
+  notes: string
   measurements: Measurements
   readingField: FieldKey | null
   speaking: boolean
@@ -130,6 +131,7 @@ function ConfirmBody({
   number,
   customer,
   garment,
+  notes,
   measurements,
   readingField,
   speaking,
@@ -153,6 +155,8 @@ function ConfirmBody({
       <h2 id="confirm-title" className={styles.title}>
         {customer || 'Walk-in customer'} <em>{garment.toLowerCase()}</em>
       </h2>
+
+      {notes.trim() && <p className={styles.notePreview}><strong>Notes</strong>{notes}</p>}
 
       <ol className={styles.list}>
         {FIELDS.map((f) => {

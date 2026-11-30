@@ -30,7 +30,7 @@ export interface ReadItem {
   en: string
 }
 
-export type Outcome = 'updated' | 'clarify' | 'needValue' | 'confirm' | 'readBack' | 'nothing' | 'skip' | 'jump' | 'repeat' | 'checkValue' | 'rejected'
+export type Outcome = 'updated' | 'clarify' | 'needValue' | 'confirm' | 'readBack' | 'nothing' | 'skip' | 'jump' | 'repeat' | 'checkValue' | 'rejected' | 'noteAdded'
 
 export interface Exchange {
   id: number
@@ -59,6 +59,7 @@ export interface HeldValue {
 interface Snapshot {
   measurements: Measurements
   corrections: Correction[]
+  notes: string
   pending: Pending | null
   guided: GuidedProgress | null
   held: HeldValue | null
@@ -67,6 +68,7 @@ interface Snapshot {
 interface UndoSnapshot {
   measurements: Measurements
   corrections: Correction[]
+  notes: string
   guided: GuidedProgress | null
   held: HeldValue | null
 }
@@ -80,6 +82,7 @@ export interface GuidedProgress {
 export interface SessionState {
   measurements: Measurements
   corrections: Correction[]
+  notes: string
   exchange: Exchange | null
   /** State before the last exchange, so an edited transcript can be re-applied cleanly. */
   beforeExchange: Snapshot | null
@@ -104,10 +107,11 @@ export interface SessionContext {
 let sequence = 0
 const nextKey = () => ++sequence
 
-export function createSession(measurements: Measurements, corrections: Correction[] = []): SessionState {
+export function createSession(measurements: Measurements, corrections: Correction[] = [], notes = ''): SessionState {
   return {
     measurements: { ...measurements },
     corrections: [...corrections],
+    notes,
     exchange: null,
     beforeExchange: null,
     undoSnapshot: null,
@@ -229,6 +233,7 @@ function snapshot(state: SessionState): Snapshot {
   return {
     measurements: { ...state.measurements },
     corrections: [...state.corrections],
+    notes: state.notes,
     pending: state.pending ? { ...state.pending } : null,
     guided: state.guided ? { ...state.guided, skipped: [...state.guided.skipped] } : null,
     held: state.held ? { ...state.held } : null,
@@ -239,6 +244,7 @@ function undoSnapshot(state: SessionState): UndoSnapshot {
   return {
     measurements: { ...state.measurements },
     corrections: [...state.corrections],
+    notes: state.notes,
     guided: state.guided ? { ...state.guided, skipped: [...state.guided.skipped] } : null,
     held: state.held ? { ...state.held } : null,
   }
@@ -280,16 +286,20 @@ export function undoLastChange(state: SessionState, now = Date.now()): SessionSt
     if (from === to) return []
     return [{ field, from, to, kind: to === null ? 'cleared' : from === null ? 'new' : 'corrected' }]
   })
-  if (!changes.length) return null
+  const notesChanged = state.notes !== before.notes
+  if (!changes.length && !notesChanged) return null
 
   const reply = [
-    line('Pichla badlav wapas kar diya', 'पिछला बदलाव वापस कर दिया।', 'Last change undone.'),
+    notesChanged && !changes.length
+      ? line('Pichla note hata diya', 'पिछला नोट हटा दिया।', 'Last note undone.')
+      : line('Pichla badlav wapas kar diya', 'पिछला बदलाव वापस कर दिया।', 'Last change undone.'),
     ...changes.map(readItemForUndo),
   ]
   return {
     ...state,
     measurements: { ...before.measurements },
     corrections: [...before.corrections],
+    notes: before.notes,
     guided: before.guided ? { ...before.guided, skipped: [...before.guided.skipped] } : null,
     held: before.held ? { ...before.held } : null,
     beforeExchange: null,
@@ -486,6 +496,28 @@ export function submitUtterance(
   now = Date.now(),
 ): SessionState {
   const parsed = parseUtterance(transcript)
+  if (parsed.note) {
+    const notes = [state.notes.trim(), parsed.note].filter(Boolean).join('\n')
+    const reply = [line(`Note: ${parsed.note}`, `नोट: ${parsed.note}`, `Note saved: ${parsed.note}`)]
+    return {
+      ...state,
+      notes,
+      undoSnapshot: undoSnapshot(state),
+      beforeExchange: snapshot(state),
+      detectedCustomer: parsed.customer ?? state.detectedCustomer,
+      exchange: {
+        id: nextKey(),
+        transcript,
+        source,
+        segments: parsed.segments,
+        changes: [],
+        outcome: 'noteAdded',
+        reply,
+        at: now,
+      },
+      reply,
+    }
+  }
   if (state.held) {
     if (parsed.intent === 'accept' || parsed.intent === 'confirm') return answerHeldValue(state, true, now)
     if (parsed.intent === 'reject') {

@@ -43,6 +43,7 @@ import styles from './ActiveFitting.module.css'
 
 export interface FittingResult {
   customer: string
+  notes: string
   measurements: Measurements
   corrections: Correction[]
   readBack: boolean
@@ -63,7 +64,7 @@ export function ActiveFitting({ draft, orders, onSave, onLeave }: Props) {
     () => ({ ...browserSupport, recognition: browserSupport.recognition && speechReady }),
     [browserSupport, speechReady],
   )
-  const [session, setSession] = useState(() => createSession(draft.measurements, draft.corrections))
+  const [session, setSession] = useState(() => createSession(draft.measurements, draft.corrections, draft.notes))
   const sessionRef = useRef(session)
   const commit = useCallback((next: SessionState) => {
     sessionRef.current = next
@@ -229,6 +230,7 @@ export function ActiveFitting({ draft, orders, onSave, onLeave }: Props) {
 
   const result = (): FittingResult => ({
     customer: customerRef.current,
+    notes: sessionRef.current.notes,
     measurements: sessionRef.current.measurements,
     corrections: sessionRef.current.corrections,
     readBack: readBackKey !== null && readBackKey === sessionRef.current.flash.key,
@@ -377,10 +379,14 @@ export function ActiveFitting({ draft, orders, onSave, onLeave }: Props) {
           )}
         </div>
 
-        {draft.notes && (
+        {session.notes && (
           <p className={styles.notes}>
-            <span>Notes</span>
-            {draft.notes}
+            <span className={styles.notesLabel}>Notes</span>
+            <span className={styles.noteEntries}>
+              {session.notes.split('\n').map((note, index) => (
+                <span key={`${index}-${note}`} className={styles.noteEntry}>{note}</span>
+              ))}
+            </span>
           </p>
         )}
       </main>
@@ -402,6 +408,7 @@ export function ActiveFitting({ draft, orders, onSave, onLeave }: Props) {
           nextPhrase={nextPhrase}
           nextIndex={nextIndex}
           recorded={recorded}
+          notesPresent={Boolean(session.notes.trim())}
           error={voice.error}
           onModeChange={setMode}
           onHandsFreeChange={setHandsFree}
@@ -426,6 +433,7 @@ export function ActiveFitting({ draft, orders, onSave, onLeave }: Props) {
         number={draft.number}
         customer={customer}
         garment={draft.garment}
+        notes={session.notes}
         measurements={session.measurements}
         readingField={readingField}
         speaking={voice.phase === 'speaking'}

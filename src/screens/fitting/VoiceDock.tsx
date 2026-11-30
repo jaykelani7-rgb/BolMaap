@@ -23,6 +23,7 @@ interface Props {
   nextPhrase: DemoPhrase
   nextIndex: number
   recorded: number
+  notesPresent: boolean
   error: string | null
   onModeChange: (mode: InputMode) => void
   onHandsFreeChange: (value: boolean) => void
@@ -55,7 +56,7 @@ function hintFor(
   if (phase === 'processing') return 'Reading the numbers…'
   if (phase === 'speaking') return 'Reading back — tap to stop'
   if (mode === 'demo') return `Tap to play: ${next.label.toLowerCase()}`
-  return 'Tap and speak the measurements'
+  return 'Tap and speak measurements or order notes'
 }
 
 export function VoiceDock({
@@ -74,6 +75,7 @@ export function VoiceDock({
   nextPhrase,
   nextIndex,
   recorded,
+  notesPresent,
   error,
   onModeChange,
   onHandsFreeChange,
@@ -147,7 +149,7 @@ export function VoiceDock({
       ) : (
         <div className={styles.live}>
           <p className={styles.scriptNote}>
-            Speak naturally in Hinglish. {autoStopAvailable ? 'BolMaap stops after a short pause; tap anytime to stop.' : 'Tap the microphone when you finish.'} The recording is sent to Sarvam for transcription; BolMaap does not save the audio.
+            Speak measurements or notes in Hinglish. Say “note” before unusual details; delivery dates and blouse styles are also recognized. {autoStopAvailable ? 'BolMaap stops after a short pause; tap anytime to stop.' : 'Tap the microphone when you finish.'} The recording is sent to Sarvam for transcription; BolMaap does not save the audio.
           </p>
           <label className={styles.switch}>
             <input type="checkbox" checked={handsFree} onChange={(e) => onHandsFreeChange(e.target.checked)} />
@@ -174,7 +176,7 @@ export function VoiceDock({
             onClick={onUndo}
             disabled={!undoAvailable || busy}
             aria-label="Undo last change"
-            title={undoAvailable ? 'Undo the last measurement change' : 'Make a measurement change to enable undo'}
+            title={undoAvailable ? 'Undo the last change' : 'Make a change to enable undo'}
           >
             <Undo2 size={14} strokeWidth={1.9} aria-hidden="true" />
             Undo
@@ -184,7 +186,7 @@ export function VoiceDock({
           type="button"
           className={cx(styles.side, styles.save)}
           onClick={onSave}
-          disabled={recorded === 0 || phase === 'listening' || phase === 'processing'}
+          disabled={(recorded === 0 && !notesPresent) || phase === 'listening' || phase === 'processing'}
         >
           <span className={styles.sideIcon}>
             <Check size={22} strokeWidth={2} aria-hidden="true" />

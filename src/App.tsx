@@ -70,7 +70,7 @@ export default function App() {
     number: draft.number,
     customer: result.customer.trim() || 'Walk-in customer',
     garment: draft.garment,
-    notes: draft.notes,
+    notes: result.notes,
     measurements: result.measurements,
     corrections: result.corrections,
     status,
@@ -91,7 +91,7 @@ export default function App() {
       go({ name: 'order', id: existing.id })
       return
     }
-    if (countRecorded(result.measurements) > 0) {
+    if (countRecorded(result.measurements) > 0 || result.notes.trim()) {
       upsert(toOrder(draft, result, 'draft'))
       notify('Kept as a draft in the ledger')
     }

@@ -142,7 +142,7 @@
   border-top: 1px solid var(--hairline);
 }
 
-.notes span {
+.notesLabel {
   flex: none;
   padding-top: 4px;
   font-family: var(--font-mono);
@@ -151,6 +151,17 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-3);
+}
+
+.noteEntries {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.noteEntry {
+  overflow-wrap: anywhere;
 }
 
 .dock {

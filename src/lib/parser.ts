@@ -23,6 +23,8 @@ export interface ParsedUtterance {
   bareFields: FieldKey[]
   customer: string | null
   garment: string | null
+  /** Free-form order note, detected from delivery/style language. */
+  note: string | null
   intent: Intent
   segments: Segment[]
 }
@@ -98,6 +100,26 @@ const FIELD_PHRASES: { words: string[]; field: FieldKey }[] = FIELDS.flatMap((f)
   f.aliases.map((alias) => ({ words: alias.split(' '), field: f.key })),
 ).sort((a, b) => b.words.length - a.words.length)
 
+/**
+ * Spoken order details are not measurement input. Keep this intentionally
+ * conservative: clear delivery/date/note language routes the whole utterance
+ * to notes before number parsing, so dates like "ek tarik" cannot become 1 in.
+ */
+function isOrderNote(words: string[]): boolean {
+  const text = ` ${words.join(' ')} `
+  return [
+    /\b(note|remark|comment|description|describe|details|instructions|style)\b/,
+    /\b(ready|delivery|deliver|deadline|due date|pickup|pick up|wedding|shaadi|function|occasion|trial|fabric|design|colour|color|lining|padded|hooks?)\b/,
+    /\b(silk|cotton|satin|velvet|georgette|chiffon|brocade|linen|denim|rayon|crepe|organza|net|lace)\b/,
+    /\b(red|maroon|blue|navy|green|yellow|mustard|pink|purple|black|white|cream|ivory|gold|golden|silver|beige|brown|teal)\b/,
+    /\b(neck|neckline|collar|backless|side slit|open back|boat neck|v neck|round neck|sweetheart|deep back)\b/,
+    /\b(buttons?|border|contrast|embroidery|embroidered|applique|printed|print|plain|zari|mirror work|sequins?|beads?|tassels?|latkan|dori|piping|frill|pleat|princess cut|puff sleeve|elbow sleeve|short sleeve|full sleeve|three quarter sleeve)\b/,
+    /\b(tarik|tareek|tarikh|tareekh|date)\b/,
+    /\b(yaad rakhna|yaad rakh|likh lo|likh lena|note kar|note karo|ready rehna|ready rahna|ready hona)\b/,
+    /\b(finish by|ready by|deliver by|due by)\b/,
+  ].some((pattern) => pattern.test(text))
+}
+
 function normaliseWord(raw: string): string[] {
   let s = raw.toLowerCase()
   s = s
@@ -153,6 +175,7 @@ export function parseUtterance(text: string): ParsedUtterance {
   }
 
   const words = flat.map((f) => f.w)
+  const noteMode = isOrderNote(words)
   const updates = new Map<FieldKey, number>()
   const orphans: number[] = []
   const bareFields: FieldKey[] = []
@@ -165,6 +188,26 @@ export function parseUtterance(text: string): ParsedUtterance {
 
   let i = 0
   while (i < flat.length) {
+    // Still recognize the customer's name/garment, but do not interpret any
+    // words in a note-like sentence as a command, measurement, or number.
+    if (noteMode) {
+      const garmentName = GARMENTS[flat[i].w]
+      if (garmentName) {
+        mark(i, i + 1, 'garment')
+        garment = garmentName
+        if (i >= 2 && POSSESSIVE.has(flat[i - 1].w) && !customer) {
+          const nameWords = flat.slice(Math.max(clauseStart, i - 4), i - 1).map((f) => f.w)
+          if (nameWords.length && nameWords.every((w) => /^[a-z]+$/.test(w))) {
+            customer = titleCase(nameWords)
+            mark(Math.max(clauseStart, i - 4), i - 1, 'name')
+          }
+        }
+      }
+      if (flat[i].boundary) clauseStart = i + 1
+      i += 1
+      continue
+    }
+
     const fieldMatch = matchField(i)
     if (fieldMatch) {
       const end = i + fieldMatch.words.length
@@ -260,7 +303,8 @@ export function parseUtterance(text: string): ParsedUtterance {
     bareFields: bareFields.filter((f) => !updates.has(f)),
     customer,
     garment,
-    intent: updates.size ? null : intent,
+    note: noteMode ? text.trim() : null,
+    intent: updates.size || noteMode ? null : intent,
     segments,
   }
 }

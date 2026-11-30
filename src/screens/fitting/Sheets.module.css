@@ -23,6 +23,29 @@
   color: var(--ink-3);
 }
 
+.notePreview {
+  display: flex;
+  gap: 9px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: pre-line;
+  color: var(--ink-2);
+  background: var(--ivory-deep);
+  border-radius: 8px;
+}
+
+.notePreview strong {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
 /* ---- Hand adjustment ---- */
 
 .readout {

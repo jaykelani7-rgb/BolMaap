@@ -26,26 +26,19 @@ const SOURCE_LABEL = { demo: 'Demo script · simulated', live: 'Live mic', typed
 
 function Changes({ exchange }: { exchange: Exchange }) {
   if (!exchange.changes.length) {
-    const message =
-      exchange.outcome === 'clarify'
-        ? 'Nothing changed — waiting for the measurement name.'
-        : exchange.outcome === 'needValue'
-          ? 'Heard a measurement name without a value.'
-          : exchange.outcome === 'confirm'
-            ? 'Asked to save — review the order.'
-            : exchange.outcome === 'readBack'
-              ? 'Asked for a read-back.'
-              : exchange.outcome === 'checkValue'
-                ? 'This value needs a quick confirmation before it is saved.'
-                : exchange.outcome === 'rejected'
-                  ? 'Value not saved. Say it again or adjust it by hand.'
-              : exchange.outcome === 'skip'
-                ? 'Point skipped. You can return to it from the progress strip.'
-                : exchange.outcome === 'jump'
-                  ? 'Moved back to the previous point.'
-                  : exchange.outcome === 'repeat'
-                    ? 'Repeated the current prompt.'
-                    : 'No measurement recognised. Edit the transcript or speak again.'
+    const messages = {
+      clarify: 'Nothing changed — waiting for the measurement name.',
+      needValue: 'Heard a measurement name without a value.',
+      confirm: 'Asked to save — review the order.',
+      noteAdded: 'Order note added; no measurement changed.',
+      readBack: 'Asked for a read-back.',
+      checkValue: 'This value needs a quick confirmation before it is saved.',
+      rejected: 'Value not saved. Say it again or adjust it by hand.',
+      skip: 'Point skipped. You can return to it from the progress strip.',
+      jump: 'Moved back to the previous point.',
+      repeat: 'Repeated the current prompt.',
+    }
+    const message = messages[exchange.outcome as keyof typeof messages] ?? 'No measurement recognised. Edit the transcript or speak again.'
     return <p className={cx(styles.note, exchange.outcome === 'nothing' && styles.noteWarn)}>{message}</p>
   }
   return (
